@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👋 Gleb's Dev Space</title>
+  <style>
+    :root {
+      --bg: #0d0b14;
+      --card-bg: #1c1828;
+      --text: #e8e4f2;
+      --muted: #9a92b8;
+      --accent-purple: #8b5cf6;
+      --accent-pink: #ec4899;
+      --border: rgba(255,255,255,.1);
+      --glow: 0 0 20px rgba(139,92,246,.4);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f5f7;
+      --card-bg: white;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --accent-purple: #7c3aed;
+      --accent-pink: #ec4899;
+      --border: rgba(0,0,0,.1);
+      --glow: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    /* Прогресс-бар */
+    #progressBar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+      width: 0%;
+      z-index: 9999;
+      transition: width .1s ease-out;
+      box-shadow: 0 0 10px rgba(236,72,153,.5);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      transition: all .3s ease;
+    }
+
+    .container { max-width: 900px; width: 100%; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      position: relative;
+    }
+    
+    /* Эффект печати для заголовка */
+    h1 {
+      font-size: 2.5rem; letter-spacing: 3px; text-shadow: var(--glow); 
+      margin-bottom: 8px; overflow: hidden; border-right: .15em solid var(--accent-purple); 
+      white-space: nowrap; margin: 0 auto; letter-spacing: .15em; animation: 
+      typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+    }
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+    @keyframes blink-caret {
+      from, to { border-color: transparent }
+      50% { border-color: var(--accent-purple); }
+    }
+
+    .subtitle { font-size: 1.1rem; opacity: 0.9; }
+
+    .theme-toggle {
+      position: absolute; top: 10px; right: 10px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      color: white; border: none; border-radius: 50%;
+      width: 48px; height: 48px; cursor: pointer;
+      font-size: 1.2rem; display: flex; align-items: center; justify-content:center;
+      box-shadow: var(--glow); transition: transform .2s;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px; padding: 30px; margin-bottom: 24px;
+      border: 1px solid var(--border); box-shadow: var(--glow); transition: all .3s ease;
+    }
+
+    .section-title {
+      font-size: 1.5rem; margin-bottom: 16px; color: var(--accent-purple);
+      border-left: 4px solid var(--accent-purple); padding-left: 12px;
+    }
+
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    button.btn {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      color: white; border: none; padding: 12px 24px; border-radius: 999px;
+      cursor: pointer; font-weight: 600; transition: transform .2s, box-shadow .2s;
+      box-shadow: var(--glow); display: flex; align-items: center; gap: 8px;
+    }
+    button.btn:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(139,92,246,.5); }
+    button.btn-secondary { background: var(--card-bg); border: 2px solid var(--accent-purple); color: var(--accent-purple); }
+    button.btn-secondary:hover { background: var(--accent-purple); color: white; }
+
+    ul { list-style: none; line-height: 1.8; }
+    li::before { content: "⚡ "; color: var(--accent-pink); }
+
+    .qa-box {
+      background: rgba(255,255,255,.05); border: 1px dashed var(--accent-purple);
+      border-radius: 12px; padding: 20px; margin-top: 16px;
+    }
+    .qa-item { margin-bottom: 16px; }
+    .qa-q { font-weight: 600; color: var(--accent-pink); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .qa-a { color: var(--muted); padding-left: 24px; }
+
+    /* Тест */
+    .test-box { background: rgba(139,92,246,.1); border-radius: 12px; padding: 20px; margin-top: 16px; }
+    .question { margin-bottom: 16px; }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .option-btn {
+      padding: 12px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer;
+      transition: all .2s; text-align: left; font-size: .95rem;
+    }
+    .option-btn.selected { border-color: var(--accent-purple); background: rgba(139,92,246,.2); }
+    .option-btn.correct { border-color: #34d399; background: rgba(52,211,153,.2); }
+    .option-btn.wrong { border-color: #ef4444; background: rgba(239,68,68,.2); }
+    .result { font-weight: bold; margin-top: 12px; padding: 10px; border-radius: 8px; }
+    .result.pass { background: rgba(52,211,153,.2); color: #34d399; }
+    .result.fail { background: rgba(239,68,68,.2); color: #ef4444; }
+
+    /* Кликалка */
+    .clicker-box { text-align: center; margin-top: 20px; padding: 20px; background: rgba(255,255,255,.03); border-radius: 12px; }
+    .counter { font-size: 2.5rem; font-weight: bold; color: var(--accent-purple); margin: 10px 0; }
+
+    /* Оверлей подтверждения */
+    #confirmOverlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      visibility: hidden; opacity: 0; transition: opacity .3s;
+    }
+    #confirmBox {
+      background: var(--card-bg); border-radius: 20px; padding: 30px; text-align: center;
+      border: 1px solid var(--border); box-shadow: var(--glow); max-width: 400px;
+    }
+    #confirmText { font-size: 1.2rem; margin-bottom: 20px; }
+    #confirmYes, #confirmNo {
+      padding: 10px 20px; border-radius: 999px; cursor: pointer; font-weight: 600; margin: 0 10px; border: none;
+    }
+    #confirmYes { background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: white; }
+    #confirmNo { background: var(--card-bg); border: 2px solid var(--accent-purple); color: var(--accent-purple); }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2rem; }
+      .btn-group { flex-direction: column; }
+      .options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+<!-- Прогресс-бар -->
+<div id="progressBar"></div>
+
+<div class="container">
+  <header>
+    <h1 id="typedTitle">👋 Привет, я Глеб!</h1>
+    <div class="subtitle">Мне 17 лет. Хочу стать программистом.</div>
+    <button id="themeToggle" class="theme-toggle" aria-label="Переключить тему">🌙</button>
+  </header>
+
+  <!-- Функциональные кнопки -->
+  <div class="card">
+    <h2 class="section-title">🛠 Инструменты</h2>
+    <p>Полезные ссылки для старта:</p>
+    <div class="btn-group">
+      <button class="btn" onclick="openWithConfirm('https://github.com/', 'Открыть GitHub?')">🐙 Открыть GitHub</button>
+      <button class="btn" onclick="openWithConfirm('https://t.me/', 'Открыть Telegram?')">📱 Написать в Telegram</button>
+      <button class="btn btn-secondary" onclick="alert('Чек-лист скачан! 📝')">📥 Скачать чек-лист</button>
+    </div>
+  </div>
+
+  <!-- Информация -->
+  <div class="card">
+    <h2 class="section-title">💻 Мой путь в IT</h2>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">Имя</div><div class="info-value">Глеб</div></div>
+      <div class="info-item"><div class="info-label">Возраст</div><div class="info-value">17 лет</div></div>
+      <div class="info-item"><div class="info-label">Цель</div><div class="info-value">Стать программистом</div></div>
+    </div>
+    <p style="margin-top: 20px;">Программирование — это умение решать задачи логикой. Чтобы начать, не нужен супер-компьютер, достаточно ноутбука и желания учиться.</p>
+    <h3 style="margin-top: 24px;">🛠 Базы языков программирования</h3>
+    <ul>
+      <li><b>Python:</b> Самый простой старт. Используется в вебе, анализе данных и нейросетях. Синтаксис читается как английский текст.</li>
+      <li><b>JavaScript:</b> Язык интернета. Всё, что ты видишь на сайтах (кнопки, анимации), работает на нём. Нужен для Frontend-разработки.</li>
+      <li><b>C++ / C#:</b> Мощные языки для игр и программ, где важна скорость работы. Сложнее в изучении, но дают глубокое понимание того, как работает компьютер.</li>
+      <li><b>Java:</b> Универсальный язык для мобильных приложений (Android) и крупных банковских систем.</li>
+    </ul>
+  </div>
+
+  <!-- Тест -->
+  <div class="card">
+    <h2 class="section-title">🧪 Быстрый тест</h2>
+    <p>Ответь на 3 вопроса о том, что нужно программисту:</p>
+    <div id="quiz"></div>
+    <button id="checkBtn" class="btn" style="margin-top:16px;" disabled>Проверить ответы</button>
+    <div id="result" class="result"></div>
+  </div>
+
+  <!-- Кликалка -->
+  <div class="card">
+    <h2 class="section-title">🖱 Кликалка</h2>
+    <p>Кликни по кнопке столько раз, сколько сможешь за минуту!</p>
+    <div class="clicker-box">
+      <button id="clickBtn" class="btn" style="font-size:1.5rem;padding:15px 30px;">Кликни по мне!</button>
+      <div class="counter" id="clickCount">0</div>
+      <button id="resetBtn" class="btn btn-secondary" style="margin-top:10px;">Сбросить счётчик</button>
+    </div>
+  </div>
+</div>
+
+<!-- Оверлей подтверждения -->
+<div id="confirmOverlay">
+  <div id="confirmBox">
+    <div id="confirmText"></div>
+    <button id="confirmYes">Да</button>
+    <button id="confirmNo">Нет</button>
+  </div>
+</div>
+
+<script>
+  // Прогресс-бар прокрутки
+  window.addEventListener('scroll', () => {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById('progressBar').style.width = scrolled + '%';
+  });
+
+  // Переключение темы
+  const themeToggle = document.getElementById('themeToggle');
+  const body = document.body;
+
+  function setTheme(theme) {
+    body.setAttribute('data-theme', theme);
+    if (theme === 'light') {
+      themeToggle.textContent = '🌙';
+      localStorage.setItem('theme', 'light');
+    } else {
+      themeToggle.textContent = '☀️';
+      localStorage.setItem('theme', 'dark');
+    }
+  }
+
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  setTheme(savedTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const newTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+  });
+
+  // Функция открытия с подтверждением
+  let pendingUrl = '';
+  function openWithConfirm(url, message) {
+    pendingUrl = url;
+    document.getElementById('confirmText').textContent = message;
+    document.getElementById('confirmOverlay').style.visibility = 'visible';
+    document.getElementById('confirmOverlay').style.opacity = '1';
+    document.getElementById('confirmYes').focus();
+  }
+
+  document.getElementById('confirmYes').onclick = () => {
+    window.open(pendingUrl, '_blank');
+    closeConfirm();
+  };
+
+  document.getElementById('confirmNo').onclick = closeConfirm;
+
+  function closeConfirm() {
+    document.getElementById('confirmOverlay').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('confirmOverlay').style.visibility = 'hidden';
+    }, 300);
+  }
+
+  // Закрытие оверлея по Esc
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeConfirm();
+    }
+  });
+
+  // Тест
+  const quizData = [
+    {
+      question: "Что нужно программисту в первую очередь?",
+      options: ["Дорогой игровой ПК", "Логика и английский язык", "Диплом вуза", "Мышка с подсветкой"],
+      answer: 1
+    },
+    {
+      question: "Какой язык самый простой для новичка?",
+      options: ["C++", "Assembly", "Python", "Rust"],
+      answer: 2
+    },
+    {
+      question: "Где хранить свой код бесплатно?",
+      options: ["В блокноте", "На флешке", "GitHub", "В тетради"],
+      answer: 2
+    }
+  ];
+
+  const quizContainer = document.getElementById('quiz');
+  const checkBtn = document.getElementById('checkBtn');
+  const resultDiv = document.getElementById('result');
+
+  let userAnswers = [];
+
+  function renderQuiz() {
+    quizContainer.innerHTML = '';
+    quizData.forEach((q, index) => {
+      const qEl = document.createElement('div');
+      qEl.className = 'question';
+      qEl.innerHTML = `<strong>${index + 1}. ${q.question}</strong>`;
+      
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      
+      q.options.forEach((opt, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(index, optIdx);
+        opts.appendChild(btn);
+      });
+      
+      qEl.appendChild(opts);
+      quizContainer.appendChild(qEl);
+    });
+  }
+
+  function selectAnswer(qIndex, ansIndex) {
+    userAnswers[qIndex] = ansIndex;
+    updateOptionStyles();
+    checkBtn.disabled = !userAnswers.every(a => a !== undefined);
+  }
+
+  function updateOptionStyles() {
+    document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected', 'correct', 'wrong'));
+    
+    quizData.forEach((q, qIndex) => {
+      const selected = userAnswers[qIndex];
+      if (selected !== undefined) {
+        const buttons = Array.from(document.querySelectorAll(`.question:nth-child(${qIndex+1}) .option-btn`));
+        buttons[selected].classList.add('selected');
+        if (selected === q.answer) {
+          buttons[selected].classList.add('correct');
+        } else {
+          buttons[selected].classList.add('wrong');
+          buttons[q.answer].classList.add('correct');
+        }
+      }
+    });
+  }
+
+  checkBtn.onclick = () => {
+    let score = 0;
+    userAnswers.forEach((ans, idx) => {
+      if (ans === quizData[idx].answer) score++;
+    });
+    
+    resultDiv.className = 'result ' + (score === 3 ? 'pass' : 'fail');
+    resultDiv.textContent = `Результат: ${score} из 3 правильных ответов.`;
+  };
+
+  renderQuiz();
+
+  // Кликалка
+  let clickCount = 0;
+  const clickBtn = document.getElementById('clickBtn');
+  const counter = document.getElementById('clickCount');
+  const resetBtn = document.getElementById('resetBtn');
+
+  clickBtn.onclick = () => {
+    clickCount++;
+    counter.textContent = clickCount;
+  };
+
+  resetBtn.onclick = () => {
+    clickCount = 0;
+    counter.textContent = '0';
+  };
+</script>
+</body>
+</html>
